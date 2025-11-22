@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AT Airtime Challenge</title>
+    <style>
+        /* Basic CSS for a clean look */
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #008cba; /* AT Blue */
+            text-align: center;
+        }
+        .recipient-group {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 95%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #responseLog {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9e9e9;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🌍 Africa's Talking Airtime Challenge</h2>
+        <p>Enter the details for 3 recipients in different currencies:</p>
+
+        <form id="airtimeForm">
+            <div class="recipient-group">
+                <h3>Recipient 1 (Kenya)</h3>
+                <label for="phone1">Phone Number (+254...)</label>
+                <input type="text" id="phone1" value="+254712345678" required>
+                <label for="amount1">Amount (e.g., 100)</label>
+                <input type="number" id="amount1" value="100" required>
+                <input type="hidden" id="currency1" value="KES">
+            </div>
+
+            <div class="recipient-group">
+                <h3>Recipient 2 (Kenya)</h3>
+                <label for="phone2">Phone Number (+254...)</label>
+                <input type="text" id="phone2" value="+254722345678" required>
+                <label for="amount2">Amount (e.g., 100)</label>
+                <input type="number" id="amount2" value="100" required>
+                <input type="hidden" id="currency2" value="KES">
+            </div>
+
+            <div class="recipient-group">
+                <h3>Recipient 3 (Kenya)</h3>
+                <label for="phone3">Phone Number (+254...)</label>
+                <input type="text" id="phone3" value="+254733345678" required>
+                <label for="amount3">Amount (e.g., 100)</label>
+                <input type="number" id="amount3" value="100" required>
+                <input type="hidden" id="currency3" value="KES">
+            </div>
+            
+            <button type="submit" id="sendButton">💸 Send Airtime to All</button>
+        </form>
+
+        <h3>Response Log</h3>
+        <pre id="responseLog">Waiting for submission...</pre>
+    </div>
+
+    <script>
+        // --------------------------------------------------------
+        // Client-Side JavaScript
+        // --------------------------------------------------------
+
+        // NOTE: The URL below MUST point to your secure backend server 
+        // that handles the Africa's Talking API call.
+        const API_ENDPOINT = '/api/send-airtime'; 
+
+        document.getElementById('airtimeForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            document.getElementById('responseLog').textContent = 'Sending request to server...';
+            document.getElementById('sendButton').disabled = true;
+
+            // 1. Collect data from the 3 form groups
+            const recipients = [];
+            for (let i = 1; i <= 3; i++) {
+                const phoneNumber = document.getElementById(`phone${i}`).value.trim();
+                const amount = document.getElementById(`amount${i}`).value.trim();
+                const currency = document.getElementById(`currency${i}`).value;
+                
+                // Format the recipients object with currencyCode as a separate field
+                recipients.push({
+                    phoneNumber: phoneNumber,
+                    currencyCode: currency,
+                    amount: amount
+                });
+            }
+
+            try {
+                // 2. Send the data to the secure backend endpoint
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ recipients: recipients })
+                });
+
+                const data = await response.json();
+
+                // 3. Update the response log with the result from the server
+                if (response.ok) {
+                    let log = 'Airtime Send Successful (via Server):\n';
+                    log += JSON.stringify(data, null, 2);
+                    document.getElementById('responseLog').textContent = log;
+                } else {
+                    let log = `Server Error (${response.status}):\n`;
+                    log += JSON.stringify(data, null, 2);
+                    document.getElementById('responseLog').textContent = log;
+                }
+
+            } catch (error) {
+                // Handle network or JSON parsing errors
+                document.getElementById('responseLog').textContent = `Client Network Error: ${error.message}`;
+            } finally {
+                document.getElementById('sendButton').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
